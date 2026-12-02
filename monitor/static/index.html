@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor del sistema</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+  header{padding:18px 20px;background:#d8232a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  h1{margin:0;font-size:1.3rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:16px}
+  .card{background:var(--card);border-radius:12px;padding:16px}
+  .card h2{margin:0 0 8px;font-size:.95rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+  .big{font-size:2rem;font-weight:700}
+  .bar{height:10px;background:#334155;border-radius:6px;overflow:hidden;margin:8px 0}
+  .bar>div{height:100%;width:0;background:var(--ok);transition:width .4s,background .4s}
+  small{color:var(--mut)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #334155}
+  canvas{width:100%;height:80px;background:#0b1222;border-radius:6px}
+  .wide{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header><h1>Monitor de recursos del sistema</h1><span id="host"></span></header>
+<div class="grid">
+  <div class="card"><h2>CPU</h2><div class="big" id="cpu">--%</div>
+    <div class="bar"><div id="cpuBar"></div></div><small id="cpuInfo"></small></div>
+  <div class="card"><h2>Memoria RAM</h2><div class="big" id="mem">--%</div>
+    <div class="bar"><div id="memBar"></div></div><small id="memInfo"></small></div>
+  <div class="card"><h2>Disco (/)</h2><div class="big" id="disk">--%</div>
+    <div class="bar"><div id="diskBar"></div></div><small id="diskInfo"></small></div>
+  <div class="card"><h2>Red y tiempo activo</h2><div id="net"></div><small id="up"></small></div>
+  <div class="card wide"><h2>Historial de CPU</h2><canvas id="hist" width="800" height="80"></canvas></div>
+  <div class="card wide"><h2>Procesos con más memoria</h2>
+    <table><thead><tr><th>PID</th><th>Nombre</th><th>% Mem</th></tr></thead><tbody id="procs"></tbody></table></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const hist = [];
+const fmt = b => { const u=['B','KB','MB','GB','TB']; let i=0; while(b>=1024&&i<4){b/=1024;i++} return b.toFixed(1)+' '+u[i]; };
+const color = p => p<60 ? 'var(--ok)' : p<85 ? 'var(--warn)' : 'var(--bad)';
+function setBar(id, p){ const e=$(id); e.style.width=p+'%'; e.style.background=color(p); }
+function dur(s){ const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60); return `${d}d ${h}h ${m}m`; }
+
+function draw(){
+  const c=$('hist'), g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height);
+  g.strokeStyle='#38bdf8'; g.lineWidth=2; g.beginPath();
+  hist.forEach((v,i)=>{ const x=i*(c.width/59), y=c.height-(v/100)*c.height; i?g.lineTo(x,y):g.moveTo(x,y); });
+  g.stroke();
+}
+
+async function tick(){
+  try{
+    const d = await (await fetch('api/metrics')).json();
+    $('host').textContent = d.hostname + ' · ' + d.sistema;
+    $('cpu').textContent = d.cpu.porcentaje.toFixed(1)+'%'; setBar('cpuBar', d.cpu.porcentaje);
+    $('cpuInfo').textContent = `${d.cpu.nucleos} núcleos · carga ${d.cpu.carga.map(x=>x.toFixed(2)).join(' / ')}`;
+    $('mem').textContent = d.memoria.porcentaje.toFixed(1)+'%'; setBar('memBar', d.memoria.porcentaje);
+    $('memInfo').textContent = `${fmt(d.memoria.usada)} de ${fmt(d.memoria.total)}`;
+    $('disk').textContent = d.disco.porcentaje.toFixed(1)+'%'; setBar('diskBar', d.disco.porcentaje);
+    $('diskInfo').textContent = `${fmt(d.disco.usado)} de ${fmt(d.disco.total)}`;
+    $('net').innerHTML = `⬆ Enviados: <b>${fmt(d.red.enviados)}</b><br>⬇ Recibidos: <b>${fmt(d.red.recibidos)}</b>`;
+    $('up').textContent = 'Activo: ' + dur(d.uptime_s);
+    $('procs').innerHTML = d.procesos.map(p=>`<tr><td>${p.pid}</td><td>${p.name}</td><td>${(p.memory_percent||0).toFixed(2)}</td></tr>`).join('');
+    hist.push(d.cpu.porcentaje); if(hist.length>60) hist.shift(); draw();
+  }catch(e){ $('host').textContent='Sin conexión con el backend'; }
+}
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

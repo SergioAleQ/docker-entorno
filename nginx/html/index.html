@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entorno Docker - Univalle Tuluá</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f5f7;color:#222}
+  header{background:#d8232a;color:#fff;padding:24px 16px;text-align:center}
+  main{max-width:900px;margin:24px auto;padding:0 16px}
+  .card{background:#fff;border-radius:10px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid #eee}
+  a.btn{display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;background:#d8232a;color:#fff;border-radius:6px;text-decoration:none}
+  pre{background:#1e1e1e;color:#9cdcfe;padding:12px;border-radius:6px;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Entorno de desarrollo con contenedores</h1>
+  <p>Universidad del Valle · Sede Tuluá · Ingeniería de Sistemas</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Integrantes del grupo</h2>
+    <table>
+	<tr><th>Nombre</th><th>Código</th></tr>
+ 	<tr><td>Sergio Alejandro Quintero Bolivar</td><td>2559869</td></tr>
+ 	<tr><td>Juan Camilo Garcia Solarte</td><td>2559819</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Servicios</h2>
+    <a class="btn" href="/monitor/">Monitor del sistema</a>
+    <a class="btn" href="/api/status">API Node.js</a>
+    <a class="btn" href="/api/db-test">Prueba PostgreSQL</a>
+    <p>pgAdmin: puerto 5050 · Jupyter Lab: puerto 8888</p>
+  </div>
+  <div class="card">
+    <h2>Respuesta en vivo de la API</h2>
+    <pre id="out">Cargando...</pre>
+  </div>
+</main>
+<script>
+fetch('/api/status').then(r=>r.json()).then(d=>{out.textContent=JSON.stringify(d,null,2)})
+  .catch(e=>{out.textContent='Error: '+e})
+</script>
+</body>
+</html>
