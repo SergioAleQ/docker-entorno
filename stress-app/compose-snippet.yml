@@ -1,0 +1,18 @@
+# Pega este bloque dentro de "services:" de tu docker-compose.yml (sin tocar los demás servicios).
+  stress-app:
+    build: ./stress-app
+    container_name: stress_app
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    ports:
+      - "3001:3000"   # dashboard en http://localhost:3001 (el 3000 ya lo usa la API Node)
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - red_entorno
+    restart: unless-stopped

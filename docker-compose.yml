@@ -98,6 +98,24 @@ services:
       - red_entorno
     restart: unless-stopped
 
+  stress-app:
+    build: ./stress-app
+    container_name: stress_app
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    ports:
+      - "3001:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - red_entorno
+    restart: unless-stopped
+
 networks:
   red_entorno:
     driver: bridge

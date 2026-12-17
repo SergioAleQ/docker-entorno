@@ -69,3 +69,6 @@ _(agregar en `docs/capturas/` y enlazar aquí)_
 
 ## Documentación
 Guía paso a paso: [GUIA.md](GUIA.md)
+
+## Mini-proyecto de Sistemas Operativos: Stress App
+Aplicación Next.js que genera carga sobre el servidor y PostgreSQL. Ver [stress-app/README.md](stress-app/README.md).
