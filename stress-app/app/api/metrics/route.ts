@@ -45,7 +45,7 @@ export async function GET() {
   const mechs = Object.fromEntries(
     MECHS.map((m) => {
       const s = e.states[m];
-      const elapsed = s.startedAt ? Math.max(1, ((s.running ? now : s.endsAt ?? now) - s.startedAt) / 1000) : 1;
+      const elapsed = s.startedAt ? Math.max(1, ((s.running ? now : s.stoppedAt ?? now) - s.startedAt) / 1000) : 1;
       return [m, {
         running: s.running,
         ops: s.ops,

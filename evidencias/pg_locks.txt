@@ -1,0 +1,13 @@
+ pid  |  relation   |     mode      | granted 
+------+-------------+---------------+---------
+ 5013 |             | ShareLock     | f
+ 5010 |             | ShareLock     | f
+ 5008 |             | ShareLock     | f
+ 5006 | stress_lock | ExclusiveLock | f
+ 5014 |             | ShareLock     | f
+ 5011 |             | ShareLock     | f
+ 5009 |             | ShareLock     | f
+ 5005 | stress_lock | ExclusiveLock | f
+ 5007 | stress_lock | ExclusiveLock | f
+(9 rows)
+

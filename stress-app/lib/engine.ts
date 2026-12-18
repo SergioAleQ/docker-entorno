@@ -22,6 +22,7 @@ export interface MechState {
   runId: number;
   startedAt: number | null;
   endsAt: number | null;
+  stoppedAt: number | null;
   params: Params | null;
   ops: number;
   errors: number;
@@ -38,7 +39,7 @@ interface Engine {
 }
 
 const emptyState = (): MechState => ({
-  running: false, runId: 0, startedAt: null, endsAt: null, params: null,
+  running: false, runId: 0, startedAt: null, endsAt: null, stoppedAt: null, params: null,
   ops: 0, errors: 0, totalLatMs: 0, lastError: '',
 });
 
@@ -197,6 +198,7 @@ export async function startMech(mech: Mech, p: Params) {
 export async function stopMech(mech: Mech) {
   const e = engine();
   const st = e.states[mech];
+  if (st.running) st.stoppedAt = Date.now();
   st.running = false;
   st.endsAt = null;
   if (e.timers[mech]) clearTimeout(e.timers[mech]);
