@@ -138,6 +138,8 @@ htop · vmstat 2 60 · iostat -xz 2 10 · docker stats · docker top
 ## Evidencias
 
 - Archivos de texto con las salidas de las herramientas: [`evidencias/`](evidencias/) (`vmstat_estres.txt`, `iostat_insert.txt`, `pg_locks.txt`, `oom_dmesg.txt`, entre otros).
+- Documentos entregables en [`entregables/`](entregables/): informe técnico en formato IEEE ([Informe_IEEE_Servidor_Bajo_Estres.docx](entregables/Informe_IEEE_Servidor_Bajo_Estres.docx)) y PDF de evidencias de monitoreo ([Evidencias_Monitoreo.pdf](entregables/Evidencias_Monitoreo.pdf)).
+- Video de la ejecución (YouTube): _https://youtu.be/cz0nhs01Nc4_
 - Capturas de pantalla etiquetadas: [`evidencias/capturas/`](evidencias/capturas/).
 
 ## Capturas de pantalla
